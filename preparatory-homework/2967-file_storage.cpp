@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <cstring>
 #include <algorithm>
+#include <cassert>
 
 #include <fstream>
 using std::string;
@@ -27,35 +28,34 @@ public:
         if (FN != "") file_name = FN;
         ofstream fout(file_name, std::ios::binary | std::ios::app);
         fout.close();
-        file.open(file_name, std::ios::app | std::ios::binary);
+        file.open(file_name, std::ios::out | std::ios::in | std::ios::binary | std::ios::ate);
         if (file.tellg() == 0)
         // file.open(file_name, std::ios::out);
         // int tmp = 0;
             for (int i = 0; i < info_len; ++i)
                 file.write(reinterpret_cast<char *>(&tmp), sizeof(int));
-        file.close();
     }
 
-    int get_end() {file.seekg(0, std::ios::end); return file.tellg();}
+    int get_end() {
+        //debug: 
+        file.seekp(0, std::ios::end);
+        return static_cast<int>(file.tellp());
+    }
 
     //读出第n个int的值赋给tmp，1_base
     void get_info(int &tmp, int n) {
         /* your code here */
         if (n > info_len) return;
-        file.open(file_name, std::ios::in | std::ios::out | std::ios::binary);
         file.seekg((n - 1) * sizeof(int), std::ios::beg);
         file.read(reinterpret_cast<char *>(&tmp), sizeof(int));
-        file.close();
     }
 
     //将tmp写入第n个int的位置，1_base
     void write_info(int tmp, int n) {
         /* your code here */
         if (n > info_len) return;
-        file.open(file_name, std::ios::in | std::ios::out | std::ios::binary);
         file.seekp((n - 1) * sizeof(int), std::ios::beg);
         file.write(reinterpret_cast<char *>(&tmp), sizeof(int));
-        file.close();
     }
 
     //在文件末尾append
@@ -64,36 +64,32 @@ public:
     //位置索引index可以取为对象写入的起始位置
     int write(T &t) {
         /* your code here */
-        file.open(file_name, std::ios::in | std::ios::out | std::ios::binary);
         file.seekp(0, std::ios::end);
         size_t index = file.tellp();
         file.write(reinterpret_cast<char *>(&t), sizeofT);
-        file.close();
         return index;
     }
 
     //用t的值更新位置索引index对应的对象，保证调用的index都是由write函数产生
     void update(T &t, const int index) {
         /* your code here */
-        file.open(file_name, std::ios::in | std::ios::out | std::ios::binary);
         file.seekp(index, std::ios::beg);
         file.write(reinterpret_cast<char *>(&t), sizeofT);
-        file.close();
     }
 
     //读出位置索引index对应的T对象的值并赋值给t，保证调用的index都是由write函数产生
     void read(T &t, const int index) {
         /* your code here */
-        file.open(file_name, std::ios::in | std::ios::out | std::ios::binary);
         file.seekg(index, std::ios::beg);
         file.read(reinterpret_cast<char *>(&t), sizeofT);
-        file.close();
     }
 
     //删除位置索引index对应的对象(不涉及空间回收时，可忽略此函数)，保证调用的index都是由write函数产生
     void Delete(int index) {
         /* your code here */
     }
+
+    void Close() {file.close();}
 };
 
 constexpr int MAXCAPACITY = 341, MERGELIMIT = 256;
@@ -131,6 +127,7 @@ struct Information
     int record_num;//处在这个records的第几个Record
 };
 
+// void Check(const NodeHead& tag, const NodeBody& bar);
 bool Empty();
 //first < second ?
 bool Cmp(const Record& first, const Record& second);
@@ -172,9 +169,30 @@ int main()
         }
     }
 
+    head.Close();
+    body.Close();
     return 0;
 }
 
+// void Check(const NodeHead& tag, const NodeBody& bar)
+// {
+//     int n = tag.record_cnt;
+
+//     // 检查元素数量
+//     assert(n > 0 && n <= MAXCAPACITY);
+
+//     // 检查块内严格有序
+//     for (int i = 1; i < n; ++i)
+//         assert(Cmp(bar.records[i - 1], bar.records[i]));
+
+//     // 检查首元素
+//     assert(std::strcmp(tag.head_record.index, bar.records[0].index) == 0);
+//     assert(tag.head_record.value == bar.records[0].value);
+
+//     // 检查尾元素
+//     assert(std::strcmp(tag.tail_record.index, bar.records[n - 1].index) == 0);
+//     assert(tag.tail_record.value == bar.records[n - 1].value);
+// }
 bool Empty() 
 {
     int tmp;
@@ -218,8 +236,7 @@ void Split(NodeHead& tag)
     NodeHead newNH;
     NodeBody oldNB, newNB;
     body.read(oldNB, tag.NodeBody_position);
-    std::move_backward(oldNB.records + 170, oldNB.records + MAXCAPACITY, newNB.records);
-    for (size_t i = 0; i < 170; ++i) oldNB.records[i] = {};
+    std::move(oldNB.records + 170, oldNB.records + MAXCAPACITY, newNB.records);
 
     newNH.NodeBody_position = body.get_end();
     newNH.current_position = head.get_end();
@@ -229,17 +246,25 @@ void Split(NodeHead& tag)
     newNH.tail_record = newNB.records[170];
     newNH.record_cnt = 171;
 
-    NodeHead nextNH;
-    head.read(nextNH, newNH.next_position);
-    nextNH.last_position = newNH.current_position;
+    if (newNH.next_position != -1)
+    {
+        NodeHead nextNH;
+        head.read(nextNH, newNH.next_position);
+        nextNH.last_position = newNH.current_position;
+        head.update(nextNH, nextNH.current_position);
+    }
 
+    tag.record_cnt = 170;
+    tag.tail_record = oldNB.records[169];
     tag.next_position = newNH.current_position;
 
     head.update(tag, tag.current_position);
     head.update(newNH, newNH.current_position);
-    head.update(nextNH, nextNH.current_position);
     body.update(oldNB, tag.NodeBody_position);
     body.update(newNB, newNH.NodeBody_position);
+
+    // Check(tag, oldNB);
+    // Check(newNH, newNB);
 }
 void DeleteBlock(NodeHead &tag)
 {
@@ -297,26 +322,37 @@ void Merge(NodeHead& tag)
             std::move(this_bar.records, this_bar.records + tag.record_cnt, last_bar.records + lastNH.record_cnt);
             lastNH.record_cnt += tag.record_cnt;
             lastNH.tail_record = tag.tail_record;
+            //debug: 内存里面的指针是旧的
+            lastNH.next_position = tag.next_position;
+
             DeleteBlock(tag);
+            
             body.update(last_bar, lastNH.NodeBody_position);
             head.update(lastNH, lastNH.current_position);
+
+            // Check(lastNH, last_bar);
             return;
         }
     }
-    if (!is_tail)
+
+    if (!is_tail && tag.record_cnt + nextNH.record_cnt <= MERGELIMIT)
     {
         NodeBody next_bar;
         body.read(next_bar, nextNH.NodeBody_position);
-        if (tag.record_cnt + nextNH.record_cnt <= MERGELIMIT) 
-        {
-            std::move(this_bar.records, this_bar.records + tag.record_cnt, next_bar.records + nextNH.record_cnt);
-            nextNH.record_cnt += tag.record_cnt;
-            nextNH.tail_record = tag.tail_record;
-            DeleteBlock(tag);
-            body.update(next_bar, nextNH.NodeBody_position);
-            head.update(nextNH, nextNH.current_position);
-            return;
-        }
+
+        std::move(next_bar.records, next_bar.records + nextNH.record_cnt, this_bar.records + tag.record_cnt);
+
+        tag.record_cnt += nextNH.record_cnt;
+        tag.tail_record = nextNH.tail_record;
+        tag.next_position = nextNH.next_position;
+
+        DeleteBlock(nextNH);
+
+        body.update(this_bar, tag.NodeBody_position);
+        head.update(tag, tag.current_position);
+
+        // Check(tag, this_bar);
+        return;
     }
 }
 void Insert(const std::string& index, int value)
@@ -332,6 +368,7 @@ void Insert(const std::string& index, int value)
         head.write_info(newNH.current_position, 1);
         NodeBody records{{record}};
         body.update(records, 0);
+        // Check(newNH, records);
         return;
     }
 
@@ -340,12 +377,6 @@ void Insert(const std::string& index, int value)
     head.read(tag, position.tag_position);
     int insert_tag = position.tag_position;
     int insert_num = position.record_num;//插在LowerBound的对应位置，后面的Record movebackwards
-
-    //更新NodeHead
-    if (insert_num == 0) tag.head_record = record;
-    if (insert_num == tag.record_cnt - 1) tag.tail_record = record;
-    tag.record_cnt++;
-    head.update(tag, insert_tag);
 
     //更新NodeBody
     NodeBody bar;
@@ -361,7 +392,16 @@ void Insert(const std::string& index, int value)
     //     body.update(tmp, i);
     // }
     // body.update(record, insert_position);
-    
+
+    //更新NodeHead
+    if (insert_num == 0) tag.head_record = record;
+    //debug：应该是返回 n 时特判
+    if (insert_num == tag.record_cnt) tag.tail_record = record;
+    //debug: 要用新的cnt move
+    tag.record_cnt++;
+    head.update(tag, insert_tag);
+
+    // Check(tag, bar);
     if (tag.record_cnt == MAXCAPACITY) Split(tag);//保证所有的NodeBody容量触及达到上限
 }
 void Delete(const std::string& index, int value)
@@ -380,11 +420,16 @@ void Delete(const std::string& index, int value)
     if (std::strcmp(to_delete.index, record.index) != 0 || to_delete.value != record.value) return;
 
     std::move(bar.records + position.record_num + 1, bar.records + tag.record_cnt, bar.records + position.record_num);
-    bar.records[position.record_num - 1] = {};
+    //debug: folish mistake
+    bar.records[tag.record_cnt - 1] = {};
     
     tag.record_cnt--;
-    tag.head_record = bar.records[0];
-    tag.tail_record = bar.records[tag.record_cnt - 1];
+    //what if cnt == 0
+    if (tag.record_cnt > 0)
+    {
+        tag.head_record = bar.records[0];
+        tag.tail_record = bar.records[tag.record_cnt - 1];
+    }
     
     head.update(tag, tag.current_position);
     body.update(bar, tag.NodeBody_position);
