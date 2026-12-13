@@ -156,6 +156,8 @@ int main()
 
     enum class Opt{Insert, Find, Delete};
     std::unordered_map<std::string, Opt> transfer;
+    //debug: initialize first hand
+    transfer["insert"] = Opt::Insert, transfer["find"] = Opt::Find, transfer["delete"] = Opt::Delete;
     while (n--)
     {
         std::string opt, index;
@@ -192,24 +194,22 @@ Information LowerBound(const Record& record)
 {
     int tmp;
     head.get_info(tmp, 1);
-    if (Empty()) return std::move(Information{0, 0});
+    if (Empty()) return Information{0, 0};
     NodeHead tag;
     head.read(tag, tmp);
     NodeBody item;
     while (true)
     {
-        bool cmp_head = Cmp(record, tag.head_record);
         bool cmp_tail = Cmp(record, tag.tail_record);
-        int begin = tag.NodeBody_position;
         if (cmp_tail) 
         {
-            if (tag.next_position == -1) return std::move(Information{tag.current_position, tag.record_cnt});
+            if (tag.next_position == -1) return Information{tag.current_position, tag.record_cnt};
             head.read(tag, tag.next_position);
             continue;
         }
         body.read(item, tag.NodeBody_position);
         auto it = std::lower_bound(item.records, item.records + tag.record_cnt, record, Cmp);
-        return std::move(Information{tag.current_position, static_cast<int>(it - item.records)});
+        return Information{tag.current_position, static_cast<int>(it - item.records)};
     }
 }
 void Split(NodeHead& tag)
@@ -411,7 +411,7 @@ void Find(const std::string& index)
 
     while (true)
     {
-        for (size_t i = position.record_num; i < tag.record_cnt; ++i)
+        for (int i = position.record_num; i < tag.record_cnt; ++i)
         {
             if (std::strcmp(bar.records[i].index, record.index) != 0) {std::cout << '\n'; return;}
             std::cout << bar.records[i].value << ' ';
