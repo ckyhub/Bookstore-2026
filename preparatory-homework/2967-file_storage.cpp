@@ -200,7 +200,8 @@ Information LowerBound(const Record& record)
     NodeBody item;
     while (true)
     {
-        bool cmp_tail = Cmp(record, tag.tail_record);
+        //debug :是record > tail才跳过这个NodeBody
+        bool cmp_tail = Cmp(tag.tail_record, record);
         if (cmp_tail) 
         {
             if (tag.next_position == -1) return Information{tag.current_position, tag.record_cnt};
@@ -324,8 +325,11 @@ void Insert(const std::string& index, int value)
     
     if (Empty())
     {
-        NodeHead newNH{0, sizeof(int), 0, -1, record, record, 1};
+        //debug：写反了
+        NodeHead newNH{0, sizeof(int), -1, 0, record, record, 1};
         head.update(newNH, sizeof(int));
+        //debug: refresh first int
+        head.write_info(newNH.current_position, 1);
         NodeBody records{{record}};
         body.update(records, 0);
         return;
