@@ -1,1 +1,28 @@
-requirements.md
+# 编译产物
+/code
+/a.out
+*.o
+*.obj
+*.exe
+
+# CMake
+/build/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+
+# IDE
+/.vscode/
+/.idea/
+
+# 测试数据
+/testcases/
+*.zip
+
+# 程序运行产生的数据文件
+*.dat
+*.bin
+
+# Windows 下载文件附加信息
+*:Zone.Identifier
