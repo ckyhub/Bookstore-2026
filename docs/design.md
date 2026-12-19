@@ -56,17 +56,21 @@ Bookstore-2026-main/
 
 ```text
 main.cpp
-├── Scanner                   读取指令，识别非法格式
-├── LoginStack                登录栈
-├── 用户类
-│   └── Visiter → Customer → Employee → Boss
-├── Library                   图书相关操作
-│   ├── Books.dat
-│   └── ISBNIndex.dat、NameIndex.dat、AuthorIndex.dat、KeywordIndex.dat
-├── Log                       日志相关操作
-│   └── Finance.dat、EmployeeWork.dat、OperationHistory.dat
-└── Account                   帐户相关操作
-    └── Accout.dat
+├── Scanner
+├── Program
+|   |--LoginStack
+│   |--AccountSystem
+    |   |--Account_dat
+    |--Library
+    |   |--Books_dat
+    |   |--ISBNIndex_dat
+    |   |--NameIndex_dat
+    |   |--AuthorIndex_dat
+    |   |--KeywordIndex_dat
+    |--Log
+    |   |--Finance_dat
+    |   |--EmployeeWork_dat
+    |   |--OperationHistory_dat
 ```
 
 ## 4. 类和结构体
@@ -86,9 +90,9 @@ main.cpp
 
 还有三个对应于官方要求文档的系统型类。
 
-8. `Library.hpp`　处理与图书相关的操作。
-9. `Log.hpp`　处理与日志相关的操作。
-10. `Account.hpp`　处理与帐户相关的操作。
+8. `Library.hpp`　处理与外存图书文件相关的操作。
+9. `Log.hpp`　处理与外存日志文件相关的操作。
+10. `Account.hpp`　处理与外存帐户文件相关的操作。//modified
 
 ## 5. 外存设计
 
@@ -100,7 +104,7 @@ main.cpp
 4. `AuthorIndex.dat`　（作者名，ISBN）到 offset 的键值对。
 5. `KeywordIndex.dat`　（单个关键词，ISBN）到 offset 的键值对。
 
-第 2 到第 5 个文件都用块状链表的结构，按照如上顺序排列。文件头存放 `NodeHead` 列，在程序开始的时候直接读入 `NodeHead` 列，在内存中修改，程序结束时再写入对应的文件。
+第 2 到第 5 个文件都用块状链表的结构，按照如上顺序排列。文件头存放 `NodeHead` 列，在程序开始的时候直接读入 `NodeHead` 列，在内存中修改，程序结束时再写入对应的文件。//修改：各分成两个文件（Body and head）
 
 6. `Accout.dat`　按照 UserID 排序，存放所有帐户（不包括游客）的完整信息，结构与第 2 到第 5 个文件类似。
 7. `Finance.dat`　存放每次交易的财务信息，按照时间排列。
@@ -109,4 +113,8 @@ main.cpp
 
 ## 6. 修订记录
 
-2026-12-15　初稿
+2026-12-14 first edition
+2026-12-15 modify design.md（add some .cpp）
+2026-12-15 split .dat
+2026-12-18 modify system class functions
+2026-12-19 add Program.hpp & Program.cpp, delete four user files
