@@ -145,7 +145,8 @@ long long Library::Buy(int offset, int quantity)
     book.Quantity -= quantity;
     Books_dat.update(book, offset);
     //输出金额
-    long long income = book.Price * quantity;
+    //debug: 怎么又溢出了
+    long long income = 1LL * book.Price * quantity;
     double money = 1.0 * income / 100;
     std::cout << std::fixed << std::setprecision(2) << money << std::defaultfloat << '\n';
 
