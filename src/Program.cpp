@@ -106,8 +106,12 @@ void Program::execute(Scanner &scanner)
         case 12:break;
         case 13:break;
         case 14:break;
-        case 15: throw ExitOrQuit{}; break;
-        case 16: throw ExitOrQuit{}; break;
+        case 15: 
+        case 16: 
+        {
+            scanner.expectedEnd();
+            throw ExitOrQuit{}; 
+        }
     }
 }
 
