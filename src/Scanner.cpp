@@ -35,7 +35,8 @@ std::string Scanner::readQuotedToken()
     //从第一个有效字符开始读入
     ++position;
     auto start = position;
-    while (position < line.size() && line[position] != '"') ++position;
+    //debug: 引号里面不能有空格
+    while (position < line.size() && line[position] != '"' && line[position] != ' ') ++position;
     //检查是否有最后一个引号
     if (line[position] != '"') throw Invalid{};
     //debug：substr第二个参数是长度，读完跳过空格
