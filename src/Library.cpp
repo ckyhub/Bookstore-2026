@@ -147,8 +147,8 @@ long long Library::Buy(int offset, int quantity)
     //输出金额
     //debug: 怎么又溢出了
     long long income = 1LL * book.Price * quantity;
-    double money = 1.0 * income / 100;
-    std::cout << std::fixed << std::setprecision(2) << money << std::defaultfloat << '\n';
+    //debug: 转成double会丢精度
+    std::cout << income / 100 << '.' << std::setfill('0') << std::setw(2) << income % 100 << '\n';
 
     //返回income
     return income;

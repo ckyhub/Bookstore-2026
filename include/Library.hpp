@@ -5,7 +5,8 @@ struct Book
 {
     char ISBN[21], BookName[61], Author[61];
     char Keyword[61];
-    int Quantity;
+    //debug: 库存累加会爆int
+    long long Quantity;
     //金额有关数据全部乘以100
     //debug: 怎么又溢出了
     long long Price, TotalCost;

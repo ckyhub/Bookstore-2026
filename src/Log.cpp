@@ -30,11 +30,11 @@ void Log::ShowFinance(int count)
         target_record.total_outcome -= old_record.total_outcome;
     }
     //输出记录
-    double income = 1.0 * target_record.total_income / 100;
-    double outcome = 1.0 * target_record.total_outcome / 100;
-    std::cout << "+ " << std::fixed << std::setprecision(2) << income
-              << " - " << outcome << '\n'
-              << std::defaultfloat;
+    //debug: 转成double会丢精度
+    long long income = target_record.total_income;
+    long long outcome = target_record.total_outcome;
+    std::cout << "+ " << income / 100 << '.' << std::setfill('0') << std::setw(2) << income % 100
+              << " - " << outcome / 100 << '.' << std::setw(2) << outcome % 100 << '\n';
 }
 void Log::RecordMoney(long long money)
 {
@@ -76,12 +76,12 @@ void Log::ReportFinance()
     {
         Finance_dat.read(target_record, i * sizeof(FinanceRecord));
         //输出记录
-        double income = 1.0 * target_record.total_income / 100;
-        double outcome = 1.0 * target_record.total_outcome / 100;
+        //debug: 同上
+        long long income = target_record.total_income;
+        long long outcome = target_record.total_outcome;
         std::cout << i << "th times: "
-                << "+ " << std::fixed << std::setprecision(2) << income
-                << " - " << outcome << '\n'
-                << std::defaultfloat;
+                << "+ " << income / 100 << '.' << std::setfill('0') << std::setw(2) << income % 100
+                << " - " << outcome / 100 << '.' << std::setw(2) << outcome % 100 << '\n';
     }
 }
 void Log::ReportEmploee()
