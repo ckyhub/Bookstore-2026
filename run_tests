@@ -11,11 +11,11 @@ import sys
 from pathlib import Path
 
 # 配置项
-EXECUTABLE = './code'  # 可执行文件路径，根据实际情况修改
+EXECUTABLE = './build/code'  # 可执行文件路径，根据实际情况修改
 CONFIG_FILE = 'testcases/config.json'
 TESTCASES_DIR = 'testcases'
-OUTPUT_DIR = 'test_output'  # 存储测试输出
-DATA_DIR = 'test_data'  # 程序运行时产生数据文件的目录
+OUTPUT_DIR = 'build/test_output'  # 存储测试输出
+DATA_DIR = 'build/test_data'  # 程序运行时产生数据文件的目录
 
 # 颜色输出
 class Colors:
