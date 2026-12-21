@@ -103,9 +103,9 @@ void Program::execute(Scanner &scanner)
         case 9 : Modify(scanner); break;
         case 10: Import(scanner); break;
         case 11: ShowFinance(scanner); break;
-        case 12:break;
-        case 13:break;
-        case 14:break;
+        case 12: log.LogAll(); break;
+        case 13: ReportFinance(scanner); break;
+        case 14: ReportEmploee(scanner); break;
         case 15: 
         case 16: 
         {
@@ -364,7 +364,9 @@ void Program::Buy(Scanner& scanner)
     if (tmp2.size() == 0) throw Invalid{};
 
     //转换数字并检查是否合法
-    int quantity = std::stoi(tmp2, nullptr, 10);
+    long long quantity = std::stoll(tmp2, nullptr, 10);
+    //debug: 检查是否超出范围
+    if (quantity > 2147483647 ) throw Invalid{};
     if (quantity <= 0) throw Invalid{};
 
     //检查是否有符合的书
@@ -498,7 +500,8 @@ void Program::Import(Scanner& scanner)
     if (tmp2.size() == 0) throw Invalid{};
 
     //转换为int, 并检查是正数
-    int quantity = std::stoi(tmp1, nullptr, 10);
+    long long quantity = std::stoll(tmp1, nullptr, 10);
+    if (quantity > 2147483647 ) throw Invalid{};
     //debug: 怎么又溢出了
     long long totalcost = doubleTolonglong(tmp2);
     if (quantity <= 0) throw Invalid{};
@@ -527,7 +530,8 @@ void Program::ShowFinance(Scanner& scanner)
     if (tmp1.size() == 0) {log.ShowFinance(0); return;}
 
     //转换为int
-    int count = std::stoi(tmp1, nullptr, 10);
+    long long count = std::stoll(tmp1, nullptr, 10);
+    if (count > 2147483647 ) throw Invalid{};
     //count == 0特殊处理
     if (count == 0) {std::cout << '\n'; return;}
 

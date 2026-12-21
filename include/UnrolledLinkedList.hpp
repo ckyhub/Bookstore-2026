@@ -405,9 +405,14 @@ template<typename peek>
 const std::vector<Record> ULLfile<Record, Cmp, MAXCAPACITY>::PartSearch(const Record& record)
 {
     peek judge;
+    //创建返回数组
+    std::vector<Record> found;
 
     //找到下界的位置
     Information position = LowerBound(record);
+    //debug: 先判空
+    if (position.tag_position == 0) return found;
+
     NodeHead<Record> tag;
     NodeBody bar;
     head_file.read(tag, position.tag_position);
@@ -416,9 +421,6 @@ const std::vector<Record> ULLfile<Record, Cmp, MAXCAPACITY>::PartSearch(const Re
     //读入第一个可能符合的Record
     Record tmp = bar.records[position.record_num];
 
-    //创建返回数组
-    std::vector<Record> found;
-    
     //判断->压入->读取下一个
     while (judge(tmp, record)) 
     {
