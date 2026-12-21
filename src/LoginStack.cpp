@@ -1,7 +1,7 @@
 #include <string>
 #include <cstring>
-#include "../include/LoginStack.hpp"
-#include "../include/utils/Error.hpp"
+#include "LoginStack.hpp"
+#include "utils/Error.hpp"
 
 
 Session LoginStack::PeekBack() const

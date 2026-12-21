@@ -1,5 +1,5 @@
 #pragma once
-#include "../include/UnrolledLinkedList.hpp"
+#include "UnrolledLinkedList.hpp"
 
 struct Book
 {
@@ -18,6 +18,8 @@ struct NAKRecord
 {
     char NAK[61], ISBN[21];
     int offset;
+    NAKRecord(const std::string& nak, const std::string& isbn, int coordinate = -1);
+    NAKRecord() = default;
 };
 
 bool ISBNless(const ISBNrecord& a, const ISBNrecord& b);

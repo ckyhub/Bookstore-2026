@@ -1,111 +1,31 @@
 #include <unordered_map>
 #include <cstring>
+#include <string>
 #include <iostream>
 #include <iomanip>
-#include "../include/Program.hpp"
-#include "../include/utils/Error.hpp"
+#include "Program.hpp"
+#include "utils/Error.hpp"
+#include "utils/Validator.hpp"
 #include "Library.hpp"
 #include "Log.hpp"
 
-void checkIDandPasswd(const std::string& s)
+using namespace validator;
+
+//debug: unifiy money changes
+long long doubleTolonglong(std::string& s)
 {
-    if (s.size() > 30) throw Invalid{};
-    for (size_t i = 0; i < s.size(); ++i)
+    //debug：size_t不能先减再判
+    if (s.size() >= 2 && s[s.size() - 2] == '.')
     {
-        if (s[i] == '_') continue;
-        if (s[i] >= '0' && s[i] <= '9') continue;
-        if (s[i] >= 'a' && s[i] <= 'z') continue;
-        if (s[i] >= 'A' && s[i] <= 'Z') continue;
-        throw Invalid{};
+        s.erase(s.end() - 2);
+        return std::stoll(s, nullptr, 10) * 10;
     }
-}
-void checkUsername(const std::string& s)
-{
-    if (s.size() > 30) throw Invalid{};
-    for (size_t i = 0; i < s.size(); ++i)
-        if (s[i] == 127 || (s[i] >= 0 && s[i] <= 31))
-            throw Invalid{};
-}
-void checkPrivilege(const std::string& s)
-{
-    if (s.size() != 1) throw Invalid{};
-    if (s[0] != '1' && s[0] != '3') throw Invalid{};
-}
-
-void checkISBN(const std::string& s)
-{
-    if (s.size() > 20) throw Invalid{};
-    for (size_t i = 0; i < s.size(); ++i)
-        if (s[i] == 127 || (s[i] >= 0 && s[i] <= 31))
-            throw Invalid{};
-}
-void checkNameandAuthor(const std::string& s)
-{
-    if (s.size() > 60) throw Invalid{};
-    for (size_t i = 0; i < s.size(); ++i)
-        if (s[i] == 127 || (s[i] >= 0 && s[i] <= 31)
-            || s[i] == '"')
-            throw Invalid{};
-}
-void checkSingleKeyword(const std::string& s)
-{
-    //如果为空，直接返回
-    if (s.size() == 0) return;
-
-    //逐字符检查是否合法
-    if (s.size() > 60) throw Invalid{};
-    for (size_t i = 0; i < s.size(); ++i)
-        if (s[i] == 127 || (s[i] >= 0 && s[i] <= 31)
-            || s[i] == '"' || s[i] == '|')
-            throw Invalid{};
-}
-void checkMultileKeyword(const std::string& s)
-{
-    //如果为空，直接返回
-    if (s.size() == 0) return;
-
-    if (s.size() > 60) throw Invalid{};
-    for (size_t i = 0; i < s.size(); ++i)
-        if (s[i] == 127 || (s[i] >= 0 && s[i] <= 31)
-            || s[i] == '"')
-            throw Invalid{};
-
-    //首字符不可以为'|'
-    if (s[0] == '|') throw Invalid{};
-    //不可以出现两个重复的'|'
-    for (size_t i = 1; i < s.size(); ++i)
-        if (s[i] == '|' && i + 1 < s.size() && s[i + 1] == '|')
-            throw Invalid{};
-    //尾字符不可以为'|'
-    if (s[s.size() - 1] == '|') throw Invalid{};
-}
-void checkQuantityandCount(const std::string& s)
-{
-    if (s.size() > 10) throw Invalid{};
-
-    for (size_t i = 0; i < s.size(); ++i)
-        if (s[i] < '0' || s[i] > '9') throw Invalid{};
-}
-void checkPriceandTotalCost(const std::string& s)
-{
-    //如果为空，直接返回
-    if (s.size() == 0) throw Invalid{};
-    if (s.size() > 13) throw Invalid{};
-    //检查字符和合法
-    for (size_t i = 0; i < s.size(); ++i)
-        if ((s[i] < '0' || s[i] > '9') && s[i] != '.') throw Invalid{};
-    //首字符不可以为'.'
-    if (s[0] == '.') throw Invalid{};
-    //尾字符不可以为'.'
-    if (s[s.size() - 1] == '.') throw Invalid{};
-    //检查'.'是否只在尾部倒数三位，是否只有一个
-    for (size_t i = s.size() - 4; i >= 1; --i) 
-        if (s[i] == '.') throw Invalid{};
-    if (s.size() >= 4)
+    if (s.size() >= 3 && s[s.size() - 3] == '.')
     {
-        if (s[s.size() - 2] == '.' && s[s.size() - 3] == '.')
-            throw Invalid{};
-    }    
+        s.erase(s.end() - 3);
+        return std::stoll(s, nullptr, 10);
+    }
+    else return std::stoll(s, nullptr, 10) * 100;
 }
 
 void Program::AddOperationRecord(const char* userid, const char* thing)
@@ -154,7 +74,8 @@ void Program::execute(Scanner &scanner)
     if (instruct == "show") 
     {
         std::string tmp = scanner.peeknext();
-        if (tmp == "finance") instruct += scanner.nextToken();
+        //debug：漏了空格
+        if (tmp == "finance") instruct += " " + scanner.nextToken();
     }
 
     //判断指令是否合法
@@ -500,6 +421,8 @@ void Program::Modify(Scanner& scanner)
     while (!scanner.isAtEnd())
     {
         std::pair<int, std::string> parameter = scanner.readAttached();
+        //debug：忘了push_back
+        tmp.push_back(parameter);
     }
     //检查是否至少有一个参数
     if (tmp.empty()) throw Invalid{};
@@ -525,8 +448,8 @@ void Program::Modify(Scanner& scanner)
     {
         if (tmp[i].first == 1) 
         {
-            //检查ISBN是否一样
-            if (std::strcmp(modified_book.ISBN, tmp[i].second.data()) == 0)
+            //debug：不能改成已有的ISBN
+            if (std::strlen(library.ISBNFind(tmp[i].second).ISBN) != 0)
                 throw Invalid{};
             //更新modified_book
             std::strcpy(modified_book.ISBN, tmp[i].second.data());
@@ -540,10 +463,7 @@ void Program::Modify(Scanner& scanner)
         if (tmp[i].first == 5) 
         {
             std::string price = tmp[i].second;
-            if ((price.size() - 2 >= 0) && price[price.size() - 2] == '.') price.erase(price.size() - 2);
-            if ((price.size() - 3 >= 0) && price[price.size() - 3] == '.') price.erase(price.size() - 3);
-            int new_price = std::stoi(price, nullptr, 0);
-            modified_book.Price = new_price;
+            modified_book.Price = doubleTolonglong(price);
         }
     }
 
@@ -574,7 +494,7 @@ void Program::Import(Scanner& scanner)
 
     //转换为int, 并检查是正数
     int quantity = std::stoi(tmp1, nullptr, 10);
-    int totalcost = std::stoi(tmp2, nullptr, 10);
+    int totalcost = doubleTolonglong(tmp2);
     if (quantity <= 0) throw Invalid{};
     if (totalcost <= 0) throw Invalid{};
 

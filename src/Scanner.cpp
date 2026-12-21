@@ -1,6 +1,6 @@
 #include <string>
-#include "../include/Scanner.hpp"
-#include "../include/utils/Error.hpp"
+#include "Scanner.hpp"
+#include "utils/Error.hpp"
 
 void Scanner::skipSpace()
 {
@@ -31,8 +31,11 @@ std::string Scanner::readQuotedToken()
     ++position;
     auto start = position;
     while (position < line.size() && line[position] != '"') ++position;
+    //debug：substr第二个参数是长度，读完跳过空格
+    std::string tmp = line.substr(start, position - start);
     ++position;
-    return line.substr(start, position - 1);
+    skipSpace();
+    return tmp;
 }
 std::pair<int, std::string> Scanner::readAttached()
 {

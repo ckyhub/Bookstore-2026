@@ -1,10 +1,11 @@
-#include "../include/Account.hpp"
+#include "Account.hpp"
 #include <cstring>
-#include "../include/utils/Error.hpp"
+#include "utils/Error.hpp"
 
 bool AccountLess(const Account& a, const Account& b)
 {
-    if (std::strcmp(a.UserID, b.UserID) == -1) return true;
+    //debug：strcmp返回的负数不一定是-1
+    if (std::strcmp(a.UserID, b.UserID) < 0) return true;
     return false;
 }
 

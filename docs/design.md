@@ -26,30 +26,26 @@
 
 ```text
 Bookstore-2026-main/
-├── CMakeLists.txt
+├── CMakeLists.txt                CMake 构建配置
 ├── src/
-│   └── main.cpp
-|   ├── Visiter.cpp
-|   ├── Customer.cpp
-|   ├── Employee.cpp
-|   ├── Boss.cpp
-|   ├── LoginStack.cpp
-|   ├── UnrolledLinkedList.cpp
-|   ├── Scanner.cpp
-|   ├── Library.cpp
-|   ├── Log.cpp
-|   └── Account.cpp
+│   ├── main.cpp                  逐行读取指令，调用 Program::execute 并处理异常
+│   ├── Program.cpp               检查权限，分派指令，协调帐户、图书和日志操作
+│   ├── Scanner.cpp               读取指令中的单词、引号内文本和附加参数
+│   ├── LoginStack.cpp            维护嵌套登录状态，查询帐户是否已登录
+│   ├── Account.cpp               查找、创建和删除帐户，修改密码
+│   ├── Library.cpp               管理图书、库存和四种检索索引
+│   └── Log.cpp                   记录收支和操作，生成报表
 └── include/
-    ├── Visiter.hpp
-    ├── Customer.hpp
-    ├── Employee.hpp
-    ├── Boss.hpp
-    ├── LoginStack.hpp
-    ├── UnrolledLinkedList.hpp
-    ├── Scanner.hpp
-    ├── Library.hpp
-    ├── Log.hpp
-    └── Account.hpp
+    ├── Program.hpp               声明 Program 和各条指令的处理函数
+    ├── Scanner.hpp               声明 Scanner 的指令读取接口
+    ├── LoginStack.hpp            定义 Session 和 LoginStack，保存每层选中的图书
+    ├── Account.hpp               定义帐户记录 Account 和帐户系统 AccountSystem
+    ├── Library.hpp               定义图书、索引记录和图书管理类 Library
+    ├── Log.hpp                   定义财务记录、操作记录和日志类 Log
+    ├── UnrolledLinkedList.hpp    实现文件读写模板 ULLfilePart 和块状链表模板 ULLfile
+    └── utils/
+        ├── Error.hpp             定义 Invalid 和 ExitOrQuit 两种异常
+        └── Validator.hpp         检查帐户、图书、数量和金额等参数的格式
 ```
 
 ## 3. 功能结构图

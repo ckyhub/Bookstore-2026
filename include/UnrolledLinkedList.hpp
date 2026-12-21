@@ -2,6 +2,7 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include <algorithm>
 
 using std::string;
 using std::fstream;
@@ -96,7 +97,6 @@ public:
     void Modify(const Record& old_record, const Record& new_record);
     const std::vector<Record> List();
 };
-
 
 
 template <typename T, int info_len>
@@ -200,7 +200,8 @@ void ULLfile<Record, Cmp, MAXCAPACITY>::Split(NodeHead<Record>& tag)
     newNH.next_position = tag.next_position;
     newNH.last_position = tag.current_position;
     newNH.head_record = newNB.records[0];
-    newNH.tail_record = newNB.records[left];
+    //debug：右块有right条记录
+    newNH.tail_record = newNB.records[right - 1];
     newNH.record_cnt = right;
 
     if (newNH.next_position != -1)
@@ -316,8 +317,8 @@ void ULLfile<Record, Cmp, MAXCAPACITY>::Insert(const Record& record)
 {
     if (head_file.Empty())
     {
-        //debug：写反了
-        NodeHead<Record> newNH{0, sizeof(int), -1, 0, record, record, 1};
+        //debug：首块前面还有一个int
+        NodeHead<Record> newNH{0, 0, sizeof(int), -1, 1, record, record};
         head_file.update(newNH, sizeof(int));
         //debug: refresh first int
         head_file.write_info(newNH.current_position, 1);
@@ -363,7 +364,8 @@ void ULLfile<Record, Cmp, MAXCAPACITY>::Delete(const Record& record)
     body_file.read(bar, tag.NodeBody_position);
 
     Record to_delete = bar.records[position.record_num];
-    if (to_delete != record) return;
+    //debug：两个方向都不小于才相等
+    if (Cmp(to_delete, record) || Cmp(record, to_delete)) return;
 
     std::move(bar.records + position.record_num + 1, bar.records + tag.record_cnt, bar.records + position.record_num);
     //debug: folish mistake
@@ -412,7 +414,7 @@ const std::vector<Record> ULLfile<Record, Cmp, MAXCAPACITY>::PartSearch(const Re
     body_file.read(bar, tag.NodeBody_position);
 
     //读入第一个可能符合的Record
-    Record tmp = bar[position.record_num];
+    Record tmp = bar.records[position.record_num];
 
     //创建返回数组
     std::vector<Record> found;
@@ -421,14 +423,14 @@ const std::vector<Record> ULLfile<Record, Cmp, MAXCAPACITY>::PartSearch(const Re
     while (judge(tmp, record)) 
     {
         found.push_back(tmp);
-        if (++position.record_num < tag.record_cnt) tmp = bar[position.record_num];
+        if (++position.record_num < tag.record_cnt) tmp = bar.records[position.record_num];
         else 
         {
             if (tag.next_position == -1) break;
             head_file.read(tag, tag.next_position);
             body_file.read(bar, tag.NodeBody_position);
             position.record_num = 0;
-            tmp = bar[0];
+            tmp = bar.records[0];
         }
     }
 
@@ -471,7 +473,7 @@ const std::vector<Record> ULLfile<Record, Cmp, MAXCAPACITY>::List()
 
         for (int i = 0; i < tag.record_cnt; ++i)
         {
-            Record record = bar[i];
+            Record record = bar.records[i];
             found.push_back(record);
         }
         //如果到了文件尾直接返回

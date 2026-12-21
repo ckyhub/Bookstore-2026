@@ -1,7 +1,7 @@
 #include <iomanip>
 #include <iostream>
-#include "../include/Log.hpp"
-#include "../include/utils/Error.hpp"
+#include "Log.hpp"
+#include "utils/Error.hpp"
 
 void Log::ShowFinance(int count)
 {
@@ -12,24 +12,23 @@ void Log::ShowFinance(int count)
     if (count > totalcnt) throw Invalid{};
 
     FinanceRecord target_record;
-    int target_offset;
-    //无count参数时
-    if (count == 0)
+    //没有一条记录
+    if (totalcnt == 0)
     {
-        //没有一条记录
-        if (totalcnt == 0) 
-        {
-            std::cout << "+ " << "0.00" << " - " << "0.00" << '\n';
-            return;
-        }
-        //定位最后一条记录
-        target_offset = end_offset - sizeof(FinanceRecord);
+        std::cout << "+ " << "0.00" << " - " << "0.00" << '\n';
+        return;
     }
-    //有count参数时
-    else target_offset = end_offset - count * sizeof(FinanceRecord);
 
-    //读入target记录
+    //debug：最近count笔要用前缀和相减
+    int target_offset = end_offset - sizeof(FinanceRecord);
     Finance_dat.read(target_record, target_offset);
+    if (count > 0 && count < totalcnt)
+    {
+        FinanceRecord old_record;
+        Finance_dat.read(old_record, target_offset - count * sizeof(FinanceRecord));
+        target_record.total_income -= old_record.total_income;
+        target_record.total_outcome -= old_record.total_outcome;
+    }
     //输出记录
     double income = 1.0 * target_record.total_income / 100;
     double outcome = 1.0 * target_record.total_outcome / 100;
@@ -46,7 +45,7 @@ void Log::RecordMoney(long long money)
     if (end_offset == 0) 
     {
         if (money > 0) new_record.total_income = money;
-        if (money < 0) new_record.total_outcome = -money;
+        if (money < 0) new_record.total_outcome = (-money);
     }
     else
     {

@@ -1,5 +1,5 @@
-#include "../include/Library.hpp"
-#include "../include/utils/Error.hpp"
+#include "Library.hpp"
+#include "utils/Error.hpp"
 #include <iostream>
 #include <iomanip>
 #include <unordered_set>
@@ -7,18 +7,27 @@
 #include <vector>
 #include <string_view>
 
+NAKRecord::NAKRecord(const std::string& nak, const std::string& isbn, int coordinate) 
+    : offset(coordinate)
+{
+    std::strcpy(NAK, nak.data());
+    std::strcpy(ISBN, isbn.data());
+}
+
 bool ISBNless(const ISBNrecord& a, const ISBNrecord& b)
 {
-    if (std::strcmp(a.ISBN, b.ISBN) == -1) return true;
+    //debug：strcmp只看正负
+    if (std::strcmp(a.ISBN, b.ISBN) < 0) return true;
     return false;
 }
-bool NameLess(const NAKRecord& a, const NAKRecord& b)
+bool NAKLess(const NAKRecord& a, const NAKRecord& b)
 {
     int namecmp = std::strcmp(a.NAK, b.NAK);
     int isbncmp = std::strcmp(a.ISBN, b.ISBN);
-    if (namecmp == -1) return true;
-    if (namecmp == 1) return false;
-    if (isbncmp == -1) return true;
+    //debug：同上
+    if (namecmp < 0) return true;
+    if (namecmp > 0) return false;
+    if (isbncmp < 0) return true;
     return false;
 }
 struct NAKpeek
@@ -75,7 +84,8 @@ Book Library::readBook(int offset)
 void Library::NAKlist(std::pair<int, std::string> tmp)
 {
     //创建index
-    NAKRecord index;
+    //debug：查下界时ISBN要为空
+    NAKRecord index{};
     std::strcpy(index.NAK, tmp.second.data());
 
     //找到所有符合条件的记录地址
@@ -148,7 +158,8 @@ int Library::AddISBN(const std::string& isbn)
     ISBNrecord new_isbnrecord;
     std::strcpy(new_isbnrecord.ISBN, isbn.data());
     //创建新的Book
-    Book new_book;
+    //debug：新书要初始化
+    Book new_book{};
     std::strcpy(new_book.ISBN, isbn.data());
     //加入新的Book
     int new_offset = Books_dat.get_end();
@@ -164,26 +175,24 @@ void Library::Modify(const Book& old_book, Book& modified_book)
     //预处理字符串
     std::vector<std::string> keyword;
     bool keyword_changed = (std::strcmp(old_book.Keyword, modified_book.Keyword) != 0);
-    if (keyword_changed)
+    bool isbn_changed = (std::strcmp(old_book.ISBN, modified_book.ISBN) != 0);
+    //debug：只改ISBN也要重新分割keyword
+    if (keyword_changed || isbn_changed)
     {
-        //分割并读取keyword
-        std::string keyword_copy;
-        std::strcpy(keyword_copy.data(), modified_book.Keyword);
-        keyword = splitByPipe(keyword_copy);
+        keyword = splitByPipe(modified_book.Keyword);
         //检查是否有重复
         if (hasSame(keyword)) throw Invalid{};
     }
 
     //先修改Books.dat
     //找到旧的记录
-    std::string old_isbn;
-    std::strcpy(old_isbn.data(), old_book.ISBN);
-    ISBNrecord old_isbn_record = ISBNFind(old_isbn);
+    //debug：不能往空string里strcpy
+    ISBNrecord old_isbn_record = ISBNFind(old_book.ISBN);
     //修改Books.dat
     Books_dat.update(modified_book, old_isbn_record.offset);
 
     //更新ISBNIndex.dat
-    if (std::strcmp(old_book.ISBN, modified_book.ISBN) != 0)
+    if (isbn_changed)
     {
         //创建新的ISBNrecord
         ISBNrecord new_isbn_record = old_isbn_record;
@@ -194,47 +203,43 @@ void Library::Modify(const Book& old_book, Book& modified_book)
     }
 
     //更新NameIndex.dat
-    if (std::strcmp(modified_book.BookName, old_book.BookName) != 0)
+    //debug：ISBN改变的时候也要改变nameindex的顺序
+    if ((std::strcmp(modified_book.BookName, old_book.BookName) != 0) || isbn_changed)
     {
         //创建新、旧NAKRecord
-        NAKRecord new_nakrecord, old_nakrecord;
-        std::strcpy(new_nakrecord.NAK, modified_book.BookName);
-        std::strcpy(new_nakrecord.ISBN, modified_book.ISBN);
-        std::strcpy(old_nakrecord.NAK, old_book.BookName);
-        std::strcpy(old_nakrecord.ISBN, old_book.ISBN);
+        //debug：忘了传offset
+        NAKRecord new_nakrecord(modified_book.BookName, modified_book.ISBN, old_isbn_record.offset),
+                  old_nakrecord(old_book.BookName, old_book.ISBN);
         //删旧加新
         NameIndex_dat.Delete(old_nakrecord);
         NameIndex_dat.Insert(new_nakrecord);
     }
     //更新AuthorIndex.dat
-    if (std::strcmp(modified_book.Author, old_book.Author) != 0)
+    //debug：ISBN改变的时候也要改变authorindex的顺序
+    if ((std::strcmp(modified_book.Author, old_book.Author) != 0) || isbn_changed)
     {
         //创建新、旧NAKRecord
-        NAKRecord new_nakrecord, old_nakrecord;
-        std::strcpy(new_nakrecord.NAK, modified_book.Author);
-        std::strcpy(new_nakrecord.ISBN, modified_book.ISBN);
-        std::strcpy(old_nakrecord.NAK, old_book.Author);
-        std::strcpy(old_nakrecord.ISBN, old_book.ISBN);
+        //debug：同上
+        NAKRecord new_nakrecord(modified_book.Author, modified_book.ISBN, old_isbn_record.offset),
+                  old_nakrecord(old_book.Author, old_book.ISBN);
         //删旧加新
         AuthorIndex_dat.Delete(old_nakrecord);
         AuthorIndex_dat.Insert(new_nakrecord);
     }
 
     //KeywordIndex.dat
-    if (keyword_changed)
+    //debug：ISBN改变的时候也要改变keywordindex的顺序
+    if (keyword_changed || isbn_changed)
     {
         //删除旧的keyword
         //分割并读取旧的keyword
-        std::string old_keyword_copy;
-        std::strcpy(old_keyword_copy.data(), modified_book.Keyword);
-        std::vector<std::string> old_keyword = splitByPipe(old_keyword_copy);
+        //debug：删的是旧书的keyword
+        std::vector<std::string> old_keyword = splitByPipe(old_book.Keyword);
         //创建并删除旧的keyword记录
         for (size_t i = 0; i < old_keyword.size(); ++i)
         {
-            NAKRecord old_nakrecord;
-            std::strcpy(old_nakrecord.NAK, old_book.Keyword);
-            std::strcpy(old_nakrecord.ISBN, old_book.ISBN);
-
+            //debug：要逐个删
+            NAKRecord old_nakrecord(old_keyword[i], old_book.ISBN);
             KeywordIndex_dat.Delete(old_nakrecord);
         }
 
@@ -242,10 +247,8 @@ void Library::Modify(const Book& old_book, Book& modified_book)
         //创建并加入新的keyword记录
         for (size_t i = 0; i < keyword.size(); ++i)
         {
-            NAKRecord new_nakrecord;
-            std::strcpy(new_nakrecord.NAK, modified_book.Keyword);
-            std::strcpy(new_nakrecord.ISBN, modified_book.ISBN);
-
+            //debug：逐个加，带上offset
+            NAKRecord new_nakrecord(keyword[i], modified_book.ISBN, old_isbn_record.offset);
             KeywordIndex_dat.Insert(new_nakrecord);
         }
     }

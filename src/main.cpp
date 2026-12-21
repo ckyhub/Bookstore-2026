@@ -1,9 +1,9 @@
 #include <string>
 #include <iostream>
 
-#include "../include/Program.hpp"
-#include "../include/Scanner.hpp"
-#include "../include/utils/Error.hpp"
+#include "Program.hpp"
+#include "Scanner.hpp"
+#include "utils/Error.hpp"
 
 int main()
 {
