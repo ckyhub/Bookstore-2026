@@ -1,28 +1,13 @@
-# 编译产物
-/code
-/a.out
-*.o
-*.obj
-*.exe
-
-# CMake
+# BUILD
 /build/
-/cmake-build-*/
-/CMakeFiles/
-/CMakeCache.txt
-/cmake_install.cmake
 
-# IDE
-/.vscode/
-/.idea/
-
-# 测试数据
+# TEST
 /testcases/
-*.zip
 
-# 程序运行产生的数据文件
-*.dat
-*.bin
+# WINDOWS
+*Zone.Identifier
 
-# Windows 下载文件附加信息
-*:Zone.Identifier
+# EDITOR
+/.cache/clangd
+*.swp
+
