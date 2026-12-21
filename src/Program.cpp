@@ -494,7 +494,8 @@ void Program::Import(Scanner& scanner)
 
     //转换为int, 并检查是正数
     int quantity = std::stoi(tmp1, nullptr, 10);
-    int totalcost = doubleTolonglong(tmp2);
+    //debug: 怎么又溢出了
+    long long totalcost = doubleTolonglong(tmp2);
     if (quantity <= 0) throw Invalid{};
     if (totalcost <= 0) throw Invalid{};
 

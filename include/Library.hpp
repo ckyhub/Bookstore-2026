@@ -7,7 +7,8 @@ struct Book
     char Keyword[61];
     int Quantity;
     //金额有关数据全部乘以100
-    int Price, TotalCost;
+    //debug: 怎么又溢出了
+    long long Price, TotalCost;
 };
 struct ISBNrecord
 {
