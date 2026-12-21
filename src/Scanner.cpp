@@ -27,13 +27,22 @@ std::string Scanner::nextToken()
 }
 std::string Scanner::readQuotedToken()
 {
-    if (isAtEnd()) return "";
+    //如果为空，直接抛出错误
+    if (isAtEnd()) throw Invalid{};
+
+    //检查是否有第一个引号
+    if (line[position] != '"') throw Invalid{};
+    //从第一个有效字符开始读入
     ++position;
     auto start = position;
     while (position < line.size() && line[position] != '"') ++position;
+    //检查是否有最后一个引号
+    if (line[position] != '"') throw Invalid{};
     //debug：substr第二个参数是长度，读完跳过空格
     std::string tmp = line.substr(start, position - start);
     ++position;
+    //检查各个参数之间是否有空格
+    if (!isAtEnd() && line[position] != ' ') throw Invalid{};
     skipSpace();
     return tmp;
 }
@@ -66,7 +75,7 @@ std::pair<int, std::string> Scanner::readAttached()
     if (isAtEnd()) throw Invalid{};
     //读入附加参数内容
     std::string pairy;
-    //读入ISBN
+    //读入ISBN或者price
     if (pairx == 1 || pairx == 5) pairy = nextToken();
     //读入其他类型
     else pairy = readQuotedToken();
