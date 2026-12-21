@@ -333,11 +333,12 @@ void Program::Show(Scanner& scanner)
     if (tmp.first == 2 || tmp.first == 3) checkNameandAuthor(tmp.second);
     if (tmp.first == 4) checkSingleKeyword(tmp.second);
     
-    //检查之后传给统一list接口
-    library.NAKlist(tmp);
-
+    //debug:先判断再传入接口
     //如果输入了price操作失败
     if (tmp.first == 5) throw Invalid{};
+
+    //检查之后传给统一list接口
+    library.NAKlist(tmp);
 
     //记录操作
     Session current_session = loginstack.PeekBack();
