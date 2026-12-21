@@ -70,6 +70,8 @@ std::pair<int, std::string> Scanner::readAttached()
     if (pairx == 1 || pairx == 5) pairy = nextToken();
     //读入其他类型
     else pairy = readQuotedToken();
+    //检查是否为空
+    if (pairy.size() == 0) throw Invalid{};
 
     return {pairx, pairy};
 }

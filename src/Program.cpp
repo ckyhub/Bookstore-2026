@@ -428,7 +428,7 @@ void Program::Modify(Scanner& scanner)
     //检查是否至少有一个参数
     if (tmp.empty()) throw Invalid{};
 
-    //检查参数是否合法，是否重复
+    //检查参数是否合法，是否重复，(是否为空已在readAttached里面检查)
     std::vector<bool> has(6, false);
     for (size_t i = 0; i < tmp.size(); ++i)
     {
